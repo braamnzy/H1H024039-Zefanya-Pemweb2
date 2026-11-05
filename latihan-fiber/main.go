@@ -18,5 +18,13 @@ func main() {
 		})
 	})
 
+	app.Get("/api/mahasiswa", func(c fiber.Ctx) error {
+		return c.JSON(fiber.Map{
+			"Nama": "Andyka Zefanya", 
+			"NIM": "H1H024039", 
+			"Program Studi": "Teknik Komputer",
+		})
+	})
+
 	log.Fatal(app.Listen(":3000"))
 }

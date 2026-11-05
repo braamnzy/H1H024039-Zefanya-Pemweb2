@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class MataKuliah extends Model
 {
-    protected $table = 'matakuliah';
+    protected $table = 'matakuliahs';
     protected $fillable = [
         'kode',
         'nama',

@@ -11,15 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('mahasiswa', function (Blueprint $table) {
+        Schema::create('program_studis', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('program_studi_id')->constrained('program_studis')->cascadeOnDelete();
-            $table->string('nim', 20)->unique();
+            $table->string('kode', 10)->unique();
             $table->string('nama', 100);
-            $table->string('email', 100)->unique();
-            $table->year('angkatan');
-            $table->decimal('ipk', 4, 2)->default(0);
-            $table->boolean('aktif')->default(true);
+            $table->string('jenjang', 10);
             $table->timestamps();
         });
     }
@@ -29,6 +25,6 @@ return new class extends Migration
      */
     public function down(): void
     {
-        Schema::dropIfExists('mahasiswas');
+        Schema::dropIfExists('program_studis');
     }
 };
