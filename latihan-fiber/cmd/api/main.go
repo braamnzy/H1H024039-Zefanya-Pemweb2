@@ -16,6 +16,9 @@ import (
 
 func main() {
 	konf := config.Muat()
+	config.HubungkanBasisData(konf)
+	config.Migrasi()
+	config.DataAwal()
 	app := fiber.New(fiber.Config{
 		AppName:      konf.NamaAplikasi,
 		ErrorHandler: penanganGalat,
@@ -28,10 +31,10 @@ func main() {
 
 	router.Daftarkan(app)
 	app.Use(func(c fiber.Ctx) error {
-	return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
-				"sukses": false,
-				"pesan":  "Endpoint tidak ditemukan",
-			})
+		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
+			"sukses": false,
+			"pesan":  "Endpoint tidak ditemukan",
+		})
 	})
 	log.Fatal(app.Listen(":" + konf.Port))
 }
