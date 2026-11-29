@@ -45,29 +45,34 @@ class AuthController extends Controller
             ],
         ], 201);
     }
+    
     public function login(Request $request): JsonResponse
     {
         $data = $request->validate([
             'email' => ['required', 'email'],
             'password' => ['required', 'string'],
         ]);
+
         $pengguna = User::where('email', $data['email'])->first();
-        if ($pengguna === null || Hash::check(
-            $data['password'],
-            $pengguna->password
-        ) === false) {
+
+        if ($pengguna === null || Hash::check($data['password'], $pengguna->password) === false) {
             return response()->json([
                 'sukses' => false,
                 'pesan' => 'Email atau kata sandi tidak sesuai',
             ], 401);
         }
+
+        // [TUGAS 3] Perbarui waktu terakhir login
+        $pengguna->update([
+            'terakhir_login' => now(),
+        ]);
+
         $kemampuan = $pengguna->peran === 'admin'
             ? ['mahasiswa:baca', 'mahasiswa:tulis']
             : ['mahasiswa:baca'];
-        $token = $pengguna->createToken(
-            'token-perangkat',
-            $kemampuan
-        )->plainTextToken;
+
+        $token = $pengguna->createToken('token-perangkat', $kemampuan)->plainTextToken;
+
         return response()->json([
             'sukses' => true,
             'pesan' => 'Login berhasil',
@@ -77,11 +82,42 @@ class AuthController extends Controller
                     'nama' => $pengguna->name,
                     'email' => $pengguna->email,
                     'peran' => $pengguna->peran,
+                    'terakhir_login' => $pengguna->terakhir_login,
                 ],
                 'token' => $token,
             ],
         ]);
     }
+
+    // [TUGAS 1] Endpoint untuk mengubah kata sandi pengguna yang sedang login
+    public function ubahPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'password_lama' => ['required', 'string'],
+            'password_baru' => ['required', 'confirmed', Password::min(8)->letters()->numbers()],
+        ]);
+
+        $pengguna = $request->user();
+
+        // Verifikasi kecocokan kata sandi lama
+        if (!Hash::check($data['password_lama'], $pengguna->password)) {
+            return response()->json([
+                'sukses' => false,
+                'pesan' => 'Kata sandi lama tidak sesuai',
+            ], 422);
+        }
+
+        // Simpan kata sandi baru
+        $pengguna->update([
+            'password' => Hash::make($data['password_baru']),
+        ]);
+
+        return response()->json([
+            'sukses' => true,
+            'pesan' => 'Kata sandi berhasil diperbarui',
+        ]);
+    }
+
     public function profil(Request $request): JsonResponse
     {
         $pengguna = $request->user();

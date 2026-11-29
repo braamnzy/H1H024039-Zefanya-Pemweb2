@@ -8,6 +8,7 @@ Route::post('/auth/register', [AuthController::class, 'register']);
 Route::post('/auth/login', [AuthController::class,'login'])->middleware('throttle:5,1');
 Route::middleware('auth:sanctum')->group(function () {
     Route::get('/auth/profil', [AuthController::class, 'profil']);
+    Route::put('/auth/password', [AuthController::class, 'ubahPassword']);
     Route::post('/auth/logout', [AuthController::class, 'logout']);
     Route::post('/auth/logout-semua', [
         AuthController::class,
