@@ -60,3 +60,14 @@ func Perbarui(mahasiswa *model.Mahasiswa) error {
 func Hapus(mahasiswa *model.Mahasiswa) error {
 	return config.DB.Delete(mahasiswa).Error
 }
+
+func Pulihkan(id uint) (model.Mahasiswa, error) {
+    var mahasiswa model.Mahasiswa
+    // Unscoped() mencari data yang sudah ter-soft-delete
+    err := config.DB.Unscoped().First(&mahasiswa, id).Error
+    if err != nil {
+        return mahasiswa, err
+    }
+    err = config.DB.Unscoped().Model(&mahasiswa).Update("deleted_at", nil).Error
+    return mahasiswa, err
+}

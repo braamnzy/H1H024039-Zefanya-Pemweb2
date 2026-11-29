@@ -2,6 +2,8 @@ package model
 
 import "time"
 
+import "gorm.io/gorm"
+
 type ProgramStudi struct {
 	ID        uint      `gorm:"primaryKey" json:"id"`
 	Kode      string    `gorm:"size:10;uniqueIndex" json:"kode"`
@@ -23,4 +25,5 @@ type Mahasiswa struct {
 	Aktif          bool          `gorm:"default:true" json:"aktif"`
 	CreatedAt      time.Time     `json:"dibuat_pada"`
 	UpdatedAt      time.Time     `json:"diubah_pada"`
+	DeletedAt gorm.DeletedAt `gorm:"index" json:"-"`
 }
