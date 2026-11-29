@@ -7,7 +7,7 @@ import (
 )
 
 func Migrasi() {
-	err := DB.AutoMigrate(&model.ProgramStudi{}, &model.Mahasiswa{})
+	err := DB.AutoMigrate(&model.ProgramStudi{}, &model.Mahasiswa{}, &model.TokenDiblokir{})
 	if err != nil {
 		log.Fatal("Gagal menjalankan migrasi: ", err)
 	}

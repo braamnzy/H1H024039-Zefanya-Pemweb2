@@ -8,6 +8,7 @@ import (
 	"github.com/gofiber/fiber/v3/middleware/logger"
 	recoverer "github.com/gofiber/fiber/v3/middleware/recover"
 	"github.com/gofiber/fiber/v3/middleware/requestid"
+	"github.com/gofiber/fiber/v3/middleware/cors"
 
 	"latihan-fiber-api/internal/config"
 	"latihan-fiber-api/internal/middleware"
@@ -29,6 +30,12 @@ func main() {
 	app.Use(middleware.WaktuProses())
 	app.Use(middleware.KunciApi())
 
+	app.Use(cors.New(cors.Config{
+		AllowOrigins: []string{"http://localhost:5173"},
+		AllowMethods: []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+		AllowHeaders: []string{"Origin", "Content-Type", "Accept", "Authorization"},
+	}))
+
 	router.Daftarkan(app)
 	app.Use(func(c fiber.Ctx) error {
 		return c.Status(fiber.StatusNotFound).JSON(fiber.Map{
@@ -42,11 +49,17 @@ func main() {
 func penanganGalat(c fiber.Ctx, err error) error {
 	kode := fiber.StatusInternalServerError
 	pesan := "Terjadi kesalahan pada server"
+
 	var galatFiber *fiber.Error
 	if errors.As(err, &galatFiber) {
 		kode = galatFiber.Code
 		pesan = galatFiber.Message
 	}
+
+	if kode == fiber.StatusInternalServerError {
+		log.Println("Galat internal:", err.Error())
+	}
+
 	return c.Status(kode).JSON(fiber.Map{
 		"sukses": false,
 		"pesan":  pesan,

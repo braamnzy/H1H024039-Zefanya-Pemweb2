@@ -4,10 +4,12 @@ import (
 	"github.com/gofiber/fiber/v3"
 
 	"latihan-fiber-api/internal/handler"
+	"latihan-fiber-api/internal/middleware"
 )
 
 func Daftarkan(app *fiber.App) {
 	api := app.Group("/api")
+
 	api.Get("/status", func(c fiber.Ctx) error {
 		return c.JSON(fiber.Map{
 			"sukses": true,
@@ -15,20 +17,32 @@ func Daftarkan(app *fiber.App) {
 		})
 	})
 
-	mahasiswa := api.Group("/mahasiswa")
+	// Autentikasi (Publik)
+	api.Post("/auth/registrasi", handler.Registrasi)
+	api.Post("/auth/login", handler.Login)
+
+	// Rute Terlindungi JWT
+	terlindungi := api.Group("", middleware.Autentikasi())
+	terlindungi.Get("/auth/profil", handler.Profil)
+	terlindungi.Post("/auth/segarkan", handler.Segarkan)
+	terlindungi.Post("/auth/logout", handler.Logout)
+
+	// Resource Mahasiswa
+	mahasiswa := terlindungi.Group("/mahasiswa")
 	mahasiswa.Get("/", handler.DaftarMahasiswa)
-	mahasiswa.Post("/", handler.BuatMahasiswa)
 	mahasiswa.Get("/:id", handler.DetailMahasiswa)
-	mahasiswa.Put("/:id", handler.PerbaruiMahasiswa)
-	mahasiswa.Delete("/:id", handler.HapusMahasiswa)
-	mahasiswa.Patch("/:id/pulihkan", handler.PulihkanMahasiswa) // Tugas 3
+	mahasiswa.Post("/", handler.BuatMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+	mahasiswa.Put("/:id", handler.PerbaruiMahasiswa, middleware.HanyaPeran("admin", "dosen"))
+	mahasiswa.Delete("/:id", handler.HapusMahasiswa, middleware.HanyaPeran("admin"))
+	mahasiswa.Patch("/:id/pulihkan", handler.PulihkanMahasiswa, middleware.HanyaPeran("admin"))
 
-	api.Get("/program-studi", handler.DaftarProgramStudi) // Tugas 2
+	// Resource Program Studi & Matakuliah
+	terlindungi.Get("/program-studi", handler.DaftarProgramStudi)
 
-	matakuliah := api.Group("/matakuliah") // Tugas 1
+	matakuliah := terlindungi.Group("/matakuliah")
 	matakuliah.Get("/", handler.DaftarMatakuliah)
-	matakuliah.Post("/", handler.BuatMatakuliah)
+	matakuliah.Post("/", handler.BuatMatakuliah, middleware.HanyaPeran("admin", "dosen"))
 	matakuliah.Get("/:id", handler.DetailMatakuliah)
-	matakuliah.Put("/:id", handler.PerbaruiMatakuliah)
-	matakuliah.Delete("/:id", handler.HapusMatakuliah)
+	matakuliah.Put("/:id", handler.PerbaruiMatakuliah, middleware.HanyaPeran("admin", "dosen"))
+	matakuliah.Delete("/:id", handler.HapusMatakuliah, middleware.HanyaPeran("admin"))
 }
